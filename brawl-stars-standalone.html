@@ -1,0 +1,1946 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Brawl Arena - Standalone Edition</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Outfit:wght@700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow: hidden;
+            background-color: #0b1329;
+        }
+
+        .font-game {
+            font-family: 'Outfit', sans-serif;
+            text-transform: uppercase;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+        }
+
+        /* Brawl Stars Buttons styling */
+        .brawl-button {
+            background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+            border: 4px solid #78350f;
+            border-bottom-width: 10px;
+            color: white;
+            text-shadow: 2px 2px 0px #78350f, -2px -2px 0px #78350f, 2px -2px 0px #78350f, -2px 2px 0px #78350f;
+            transition: all 0.1s ease;
+            box-shadow: 0 10px 25px -5px rgba(251, 191, 36, 0.4);
+        }
+
+        .brawl-button:active {
+            transform: translateY(4px);
+            border-bottom-width: 6px;
+            box-shadow: 0 5px 15px -5px rgba(251, 191, 36, 0.4);
+        }
+
+        .brawl-button-red {
+            background: linear-gradient(135deg, #f87171 0%, #dc2626 100%);
+            border: 4px solid #7f1d1d;
+            border-bottom-width: 10px;
+            color: white;
+            text-shadow: 2px 2px 0px #7f1d1d, -2px -2px 0px #7f1d1d, 2px -2px 0px #7f1d1d, -2px 2px 0px #7f1d1d;
+            transition: all 0.1s ease;
+            box-shadow: 0 10px 25px -5px rgba(220, 38, 38, 0.4);
+        }
+
+        .brawl-button-red:active {
+            transform: translateY(4px);
+            border-bottom-width: 6px;
+            box-shadow: 0 5px 15px -5px rgba(220, 38, 38, 0.4);
+        }
+
+        .brawl-button-blue {
+            background: linear-gradient(135deg, #60a5fa 0%, #2563eb 100%);
+            border: 4px solid #1e3a8a;
+            border-bottom-width: 8px;
+            color: white;
+            text-shadow: 2px 2px 0px #1e3a8a, -2px -2px 0px #1e3a8a, 2px -2px 0px #1e3a8a, -2px 2px 0px #1e3a8a;
+            transition: all 0.1s ease;
+        }
+
+        .brawl-button-blue:active {
+            transform: translateY(4px);
+            border-bottom-width: 4px;
+        }
+
+        /* Scanline effect */
+        .scanlines {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 4px, 6px 100%;
+            pointer-events: none;
+            z-index: 50;
+            opacity: 0.3;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen text-white select-none relative overflow-hidden">
+    <div class="scanlines"></div>
+
+    <!-- BACKGROUND EFFECTS -->
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#1e3a8a] via-[#0f172a] to-[#020617] scale-105 z-0"></div>
+    <div class="absolute inset-0 bg-repeat opacity-10 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] z-0"></div>
+
+    <!-- MAIN APP SCREEN (MENU SCREEN) -->
+    <div id="menu-screen" class="w-full max-w-7xl h-screen flex flex-col items-center justify-between p-6 z-10 relative">
+        <!-- HEADER -->
+        <div class="w-full flex justify-between items-center py-4 px-6 bg-slate-900/40 backdrop-blur-md rounded-3xl border-2 border-slate-800/80 shadow-2xl">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-indigo-600 rounded-2xl flex items-center justify-center border-2 border-indigo-400 font-game text-xl font-bold shadow-md">
+                    🎮
+                </div>
+                <div class="flex flex-col">
+                    <span class="text-xs text-indigo-300 font-game font-semibold">STANDALONE OFFLINE</span>
+                    <span class="font-bold text-white tracking-wide">BRAWLER_PLAYER</span>
+                </div>
+            </div>
+
+            <!-- Trophies Display -->
+            <div class="flex items-center gap-3 bg-slate-950/80 px-6 py-2.5 rounded-2xl border-2 border-amber-500/70 shadow-lg">
+                <span id="trophies-count" class="text-2xl font-game text-yellow-400">0</span>
+                <div class="w-8 h-8 bg-amber-500 rounded-lg rotate-45 border-2 border-amber-600 flex items-center justify-center shadow-md animate-pulse">
+                    <div class="rotate-[-45deg] text-base">🏆</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HERO BRAND LOGO -->
+        <div class="flex flex-col items-center my-6">
+            <h1 class="text-7xl md:text-8xl font-game text-yellow-400 tracking-wider text-center drop-shadow-[0_8px_0_rgba(180,83,9,1)] transform scale-100 hover:scale-105 transition-transform duration-300">
+                BRAWL ARENA
+            </h1>
+            <p class="text-indigo-200 mt-3 tracking-[0.3em] font-game text-sm text-center bg-indigo-950/40 px-6 py-1.5 rounded-full border border-indigo-800">
+                EDICIÓN STANDALONE HTML
+            </p>
+        </div>
+
+        <!-- MAIN MENU OPTIONS Grid -->
+        <div class="w-full flex flex-col md:flex-row items-center justify-center gap-10 max-w-4xl px-4 my-4">
+            <!-- Normal Battle Play Button -->
+            <button id="play-button" class="brawl-button font-game text-3xl md:text-4xl py-6 px-10 rounded-3xl w-full md:w-80 flex flex-col items-center gap-1">
+                <span>SOLO BRAWL</span>
+                <span class="text-xs tracking-widest text-amber-100 opacity-95">CONTRA BOTS EN VIVO</span>
+            </button>
+
+            <!-- Character card selection display -->
+            <div id="selected-brawler-preview" class="w-full max-w-sm bg-slate-900/90 backdrop-blur-lg p-6 rounded-3xl border-4 border-slate-700 flex flex-col items-center gap-5 shadow-2xl relative overflow-hidden group">
+                <div id="brawler-preview-glow" class="absolute inset-0 bg-purple-600 opacity-20 pointer-events-none transition-all duration-300"></div>
+                <div class="z-10 flex flex-col items-center">
+                    <div id="brawler-preview-avatar" class="text-7xl mb-2 drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)] transform scale-100 group-hover:scale-110 transition-transform duration-300">🔫</div>
+                    <div id="brawler-preview-name" class="text-3xl font-game text-purple-400 tracking-widest text-center">SHELLITA</div>
+                    <div id="brawler-preview-desc" class="text-[11px] text-slate-400 text-center italic mt-1 font-sans h-6 overflow-hidden text-ellipsis px-2 lg:px-4">Escopeta letal de corto alcance.</div>
+                </div>
+
+                <button id="change-brawler-btn" class="brawl-button-blue font-game py-2 px-8 rounded-2xl text-md z-10 w-44 hover:scale-105 transition-transform">
+                    CAMBIAR
+                </button>
+            </div>
+
+            <!-- Mod Tools / Unlock all -->
+            <div class="flex flex-col gap-3 w-full md:w-60 bg-slate-950/40 p-5 rounded-2xl border border-indigo-900/30">
+                <div class="text-[10px] text-indigo-300 font-game tracking-wider uppercase text-center">CONFIGURACIÓN / TRUCOS</div>
+                <button id="add-trophies-btn" class="py-2.5 px-4 bg-indigo-900/40 hover:bg-indigo-900/70 border border-indigo-700/60 rounded-xl font-game text-xs text-yellow-300 transition-colors uppercase whitespace-nowrap">
+                    ⭐ +200 COPAS
+                </button>
+                <button id="unlock-all-btn" class="py-2.5 px-4 bg-purple-950/40 hover:bg-purple-950/70 border border-purple-700/60 rounded-xl font-game text-xs text-purple-300 transition-colors uppercase whitespace-nowrap">
+                    🔓 LIBERAR BRAWLERS
+                </button>
+                <a id="download-installer-btn" href="#" class="py-2.5 px-4 bg-emerald-950/40 hover:bg-emerald-950/70 border border-emerald-700/60 rounded-xl font-game text-xs text-emerald-300 transition-colors uppercase text-center">
+                    📥 GUARDAR ARCHIVO
+                </a>
+            </div>
+        </div>
+
+        <!-- FOOTER INFO -->
+        <div class="w-full flex flex-col items-center gap-1.5 opacity-60 mt-4">
+            <p class="text-[10px] text-indigo-300 uppercase tracking-widest text-center">CONTROLES: WASD o Flechas / Ratón para apuntar / Clic para disparar / 'E' o Espacio para Súper</p>
+            <p class="text-[9px] text-slate-500 font-mono text-center">Brawl Arena HTML © 2026. Standalone bundle package is lightweight & 100% offline-compatible.</p>
+        </div>
+    </div>
+
+
+    <!-- CHARACTER SELECT SCREEN -->
+    <div id="select-screen" class="hidden w-full max-w-6xl h-screen flex-col items-center justify-between p-6 z-10 relative">
+        <div class="w-full flex justify-between items-center py-2 h-16">
+            <button id="close-select-btn" class="font-game text-xl text-white hover:text-yellow-400 bg-slate-950/50 p-3 rounded-2xl border border-slate-800 transition-all">
+                ← ATRÁS
+            </button>
+            <h2 class="text-4xl font-game text-white tracking-widest text-center bg-indigo-950/40 px-10 py-2 rounded-2xl border-2 border-indigo-900">ELEGIR BRAWLER</h2>
+            <div class="w-24"></div> <!-- Spacer for absolute balance -->
+        </div>
+
+        <!-- Characters Selection Grid -->
+        <div id="character-grid" class="w-full grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 overflow-y-auto max-h-[65vh] p-4 bg-slate-950/30 rounded-3xl border-2 border-slate-950/50 my-6">
+            <!-- Populated via Javascript -->
+        </div>
+
+        <!-- Character Detailed Info Panel at bottom -->
+        <div id="selected-char-details" class="w-full bg-slate-900/95 border-4 border-indigo-900/50 p-5 rounded-3xl flex flex-col md:flex-row gap-6 items-center flex-shrink-0">
+            <div class="flex items-center gap-4 bg-indigo-950/30 p-4 rounded-2xl border border-indigo-900/40">
+                <span id="detail-icon" class="text-6xl">🔫</span>
+                <div>
+                    <h3 id="detail-name" class="text-3xl font-game text-yellow-400">SHELLITA</h3>
+                    <p id="detail-desc" class="text-xs text-slate-300 font-sans leading-relaxed max-w-sm">Especialista con escopeta, perfecta para duelos a corta distancia y barridos de ráfaga dispersa.</p>
+                </div>
+            </div>
+
+            <!-- Stats Bar Grid -->
+            <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-4 flex-grow text-xs font-mono">
+                <!-- Health Stats -->
+                <div class="space-y-1">
+                    <div class="flex justify-between font-game font-bold text-slate-300"><span>SALUD (HP)</span><span id="stat-health-val">4800</span></div>
+                    <div class="w-full h-3.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800"><div id="stat-health-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 60%"></div></div>
+                </div>
+                <!-- Damage Stats -->
+                <div class="space-y-1">
+                    <div class="flex justify-between font-game font-bold text-slate-300"><span>DAÑO ATAQUE</span><span id="stat-damage-val">900</span></div>
+                    <div class="w-full h-3.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800"><div id="stat-damage-bar" class="h-full bg-rose-500 rounded-full transition-all duration-300" style="width: 45%"></div></div>
+                </div>
+                <!-- Range Stats -->
+                <div class="space-y-1">
+                    <div class="flex justify-between font-game font-bold text-slate-300"><span>ALCANCE</span><span id="stat-range-val">280</span></div>
+                    <div class="w-full h-3.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800"><div id="stat-range-bar" class="h-full bg-blue-500 rounded-full transition-all duration-300" style="width: 35%"></div></div>
+                </div>
+                <!-- Reload Speed Stats -->
+                <div class="space-y-1">
+                    <div class="flex justify-between font-game font-bold text-slate-300"><span>VEL_RECARGA</span><span id="stat-reload-val">1.4s</span></div>
+                    <div class="w-full h-3.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800"><div id="stat-reload-bar" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 70%"></div></div>
+                </div>
+            </div>
+
+            <button id="confirm-select-btn" class="brawl-button font-game text-xl py-4 px-10 rounded-2xl whitespace-nowrap">
+                SELECCIONAR
+            </button>
+        </div>
+    </div>
+
+
+    <!-- IN-GAME PLAYING CONTAINER -->
+    <div id="game-stage" class="hidden fixed inset-0 z-25 overflow-hidden flex items-center justify-center">
+        <!-- CANVAS GAME SCREEN -->
+        <canvas id="game-canvas" class="block w-full h-full bg-[#1e293b]"></canvas>
+
+        <!-- GAMEPLAY OVERLAYS / UI HUD -->
+        <div class="absolute inset-0 pointer-events-none flex flex-col justify-between p-4 z-30">
+            <!-- TOP BAR: Enemy Count, Match timer, Pause option -->
+            <div class="w-full flex justify-between items-center px-4">
+                <!-- Surviving brawlers counter -->
+                <div class="flex items-center gap-2.5 bg-slate-950/80 backdrop-blur-md px-5 py-2.5 rounded-2xl border-2 border-slate-800">
+                    <span class="text-sm font-game text-slate-400">RESTANTES:</span>
+                    <span id="live-bots-count" class="text-xl font-game text-rose-500">10</span>
+                </div>
+
+                <!-- Match Timer -->
+                <div class="bg-slate-950/80 backdrop-blur-md px-6 py-2.5 rounded-2xl border-2 border-slate-800 font-mono text-xl font-bold text-yellow-500 shadow-md">
+                    <span id="match-timer-val">00:00</span>
+                </div>
+
+                <!-- Quit Battle Button -->
+                <button id="exit-match-btn" class="pointer-events-auto bg-rose-950/80 text-rose-300 font-game text-xs py-2 px-5 rounded-xl border border-rose-800 hover:bg-rose-900 transition-colors">
+                    RETIRARSE
+                </button>
+            </div>
+
+            <!-- ON-SCREEN VIRTUAL JOYSTICKS & MOBILE INPUT CONTROLS -->
+            <div class="w-full flex justify-between items-end px-4 pb-2">
+                <!-- Left Touch Joystick (Mobile Movement Device) -->
+                <div id="touch-movement-area" class="pointer-events-auto w-32 h-32 md:w-40 md:h-40 bg-slate-900/10 border-2 border-slate-500/10 rounded-full flex items-center justify-center relative touch-none hover:opacity-100 transition-all duration-300">
+                    <div class="w-16 h-16 bg-white/10 border border-white/20 rounded-full"></div>
+                    <div id="touch-movement-stick" class="absolute w-12 h-12 bg-white/30 backdrop-blur-sm rounded-full shadow-lg transform translate-x-0 translate-y-0 pointer-events-none transition-transform duration-75"></div>
+                </div>
+
+                <!-- Center Prompt Indicators (Status, warnings) -->
+                <div class="flex flex-col items-center gap-2 mb-4">
+                    <div id="game-prompt-feed" class="text-yellow-400 font-game tracking-widest text-center text-sm md:text-md drop-shadow-md transition-opacity duration-300 opacity-0 bg-slate-950/70 py-1.5 px-4 rounded-xl font-semibold"></div>
+                </div>
+
+                <!-- Right Touch Controls (Super attack selection, regular attack) -->
+                <div class="flex flex-col gap-4 items-center">
+                    <!-- Super button indicator (Touch/Press action) -->
+                    <button id="hud-super-btn" class="pointer-events-auto w-16 h-16 md:w-20 md:h-20 bg-slate-950/85 rounded-full border-4 border-slate-705 flex items-center justify-center relative transform overflow-hidden scale-100 transition-all shadow-xl duration-300 cursor-crosshair">
+                        <!-- Yellow glowing circular charge border behind -->
+                        <div id="hud-super-glow" class="absolute inset-0 bg-amber-500/20 transition-colors duration-300"></div>
+                        <div id="hud-super-recharge" class="absolute bottom-0 left-0 right-0 bg-amber-500/40 transition-all duration-300" style="height: 0%"></div>
+                        <!-- Sparkles on complete charges -->
+                        <span id="hud-super-icon" class="text-3xl filter z-10 transition-colors opacity-30 text-slate-500">💀</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- MATCH OUTCOME PANEL OVERLAY (Victory / Defeat Dialog) -->
+    <div id="outcome-screen" class="hidden fixed inset-0 bg-slate-950/90 flex flex-col items-center justify-center p-6 z-50">
+        <div id="outcome-card" class="bg-gradient-to-b from-slate-900 to-slate-950 border-4 border-yellow-500 p-8 rounded-[40px] flex flex-col items-center max-w-md w-full text-center shadow-[0_20px_50px_rgba(234,179,8,0.2)]">
+            <div id="outcome-shield" class="text-8xl mb-4 animate-bounce">🏆</div>
+            <h2 id="outcome-title" class="text-5xl font-game text-yellow-400 mb-2 drop-shadow-[0_4px_0_rgba(180,83,9,1)]">VICTORIA!</h2>
+            <p id="outcome-subtitle" class="text-xs text-indigo-300 tracking-widest uppercase mb-6 font-mono font-bold">¡HAS SIDO EL ÚLTIMO JUGADOR EN PIE!</p>
+
+            <!-- Trophies adjustments summary -->
+            <div class="bg-slate-950/70 p-5 rounded-2xl border border-slate-800 w-full mb-8 flex items-center justify-center gap-6">
+                <div class="flex flex-col items-center">
+                    <span class="text-xs text-slate-400 font-mono font-bold uppercase">POSICIÓN</span>
+                    <span id="outcome-rank-val" class="text-3xl font-game text-white">#1</span>
+                </div>
+                <div class="h-8 w-px bg-slate-800"></div>
+                <div class="flex flex-col items-center">
+                    <span class="text-xs text-slate-400 font-mono font-bold uppercase">TROFEOS</span>
+                    <div class="flex items-center gap-1">
+                        <span id="outcome-diff-val" class="text-3xl font-game text-green-400">+10</span>
+                        <span class="text-2xl text-yellow-500">🏆</span>
+                    </div>
+                </div>
+            </div>
+
+            <button id="outcome-continue-btn" class="brawl-button font-game text-2xl py-4 px-12 rounded-3xl w-full">
+                CONTINUAR
+            </button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC GAME CORE & SOUND SYNTHESIS -->
+    <script>
+        // WEB AUDIO SFX SYNTHESIZER
+        class AudioManager {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+            }
+            init() {
+                if (this.ctx) return;
+                try {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                } catch (e) {
+                    this.enabled = false;
+                }
+            }
+            playShoot(brawlerType) {
+                this.init();
+                if (!this.enabled || !this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    
+                    if (brawlerType === 'COLT' || brawlerType === 'RICO') {
+                        osc.frequency.setValueAtTime(600, now);
+                        osc.frequency.exponentialRampToValueAtTime(150, now + 0.12);
+                        gain.gain.setValueAtTime(0.12, now);
+                        gain.gain.setValueAtTime(0.005, now + 0.12);
+                        osc.type = 'triangle';
+                        osc.start(now);
+                        osc.stop(now + 0.13);
+                    } else if (brawlerType === 'BROCK') {
+                        osc.frequency.setValueAtTime(200, now);
+                        osc.frequency.exponentialRampToValueAtTime(40, now + 0.25);
+                        gain.gain.setValueAtTime(0.2, now);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                        osc.type = 'sawtooth';
+                        osc.start(now);
+                        osc.stop(now + 0.25);
+                    } else if (brawlerType === 'POCO') {
+                        osc.frequency.setValueAtTime(320, now);
+                        osc.frequency.setValueAtTime(480, now + 0.05);
+                        osc.frequency.setValueAtTime(640, now + 0.1);
+                        gain.gain.setValueAtTime(0.08, now);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                        osc.type = 'triangle';
+                        osc.start(now);
+                        osc.stop(now + 0.25);
+                    } else if (brawlerType === 'EL_PRIMO') {
+                        osc.frequency.setValueAtTime(100, now);
+                        osc.frequency.linearRampToValueAtTime(30, now + 0.08);
+                        gain.gain.setValueAtTime(0.18, now);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+                        osc.type = 'sawtooth';
+                        osc.start(now);
+                        osc.stop(now + 0.1);
+                    } else { // default shotgun / Shelly / Spike
+                        osc.frequency.setValueAtTime(250, now);
+                        osc.frequency.exponentialRampToValueAtTime(80, now + 0.15);
+                        gain.gain.setValueAtTime(0.15, now);
+                        gain.gain.setValueAtTime(0.01, now + 0.15);
+                        osc.type = 'sawtooth';
+                        osc.start(now);
+                        osc.stop(now + 0.15);
+                    }
+                } catch(e) {}
+            }
+            playHit() {
+                this.init();
+                if (!this.enabled || !this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.frequency.setValueAtTime(180, now);
+                    osc.frequency.setValueAtTime(90, now + 0.05);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                    osc.type = 'sawtooth';
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } catch (e) {}
+            }
+            playSuperCast() {
+                this.init();
+                if (!this.enabled || !this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.frequency.setValueAtTime(300, now);
+                    osc.frequency.exponentialRampToValueAtTime(1200, now + 0.35);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.linearRampToValueAtTime(0.01, now + 0.35);
+                    osc.type = 'sine';
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } catch (e) {}
+            }
+            playBounce() {
+                this.init();
+                if (!this.enabled || !this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.frequency.setValueAtTime(900, now);
+                    osc.frequency.exponentialRampToValueAtTime(600, now + 0.06);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.linearRampToValueAtTime(0.01, now + 0.06);
+                    osc.type = 'triangle';
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                } catch (e) {}
+            }
+            playOutcome(victory = true) {
+                this.init();
+                if (!this.enabled || !this.ctx) return;
+                try {
+                    const now = this.ctx.currentTime;
+                    const notes = victory ? [261.63, 329.63, 392.00, 523.25] : [196, 174.61, 164.81, 130.81];
+                    const dur = 0.15;
+                    notes.forEach((freq, idx) => {
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.frequency.value = freq;
+                        osc.type = 'triangle';
+                        gain.gain.setValueAtTime(0.1, now + idx * dur);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + idx * dur + 0.2);
+                        osc.start(now + idx * dur);
+                        osc.stop(now + idx * dur + 0.25);
+                    });
+                } catch (e) {}
+            }
+        }
+        
+        const audio = new AudioManager();
+
+        // GAME BRAWLERS DATA SHEET
+        const BRAWLERS_DB = {
+            SHELLY: {
+                id: 'SHELLY', name: 'Shellita', avatar: '🔫', health: 4800, speed: 4, damage: 220, range: 280, reloadSpeed: 1400,
+                attackWidth: 10, projectileSpeed: 11, spread: 0.35, projectilesPerAttack: 5, color: '#c084fc',
+                description: 'Brawler equilibrada con una escopeta letal de corto alcance. Ideal para duelos cuerpo a cuerpo.', unlockAt: 0
+            },
+            COLT: {
+                id: 'COLT', name: 'Pistolero', avatar: '🎯', health: 3800, speed: 4.5, damage: 160, range: 480, reloadSpeed: 1500,
+                attackWidth: 6, projectileSpeed: 15, spread: 0, projectilesPerAttack: 6, color: '#f87171',
+                description: 'Rápido y letal a muy largo alcance. Sus armas disparan ráfagas rectilíneas de balas.', unlockAt: 15
+            },
+            EL_PRIMO: {
+                id: 'EL_PRIMO', name: 'El Brutote', avatar: '👊', health: 8000, speed: 3.2, damage: 1500, range: 150, reloadSpeed: 1100,
+                attackWidth: 40, projectileSpeed: 9, spread: 0.15, projectilesPerAttack: 4, color: '#60a5fa',
+                description: '¡El campeón indiscutible de pesos pesados! Altísima vitalidad, pero rango muy compacto.', unlockAt: 50
+            },
+            POCO: {
+                id: 'POCO', name: 'Poco Loco', avatar: '🎸', health: 4400, speed: 4, damage: 750, range: 350, reloadSpeed: 1600,
+                attackWidth: 60, projectileSpeed: 10, spread: 0.8, projectilesPerAttack: 1, color: '#facc15',
+                description: 'Acompasa acordes de música tradicional mexicana en ondas sonoras de gran amplitud horizontal.', unlockAt: 100
+            },
+            BROCK: {
+                id: 'BROCK', name: 'Brock n Roll', avatar: '🚀', health: 3400, speed: 4.1, damage: 1500, range: 520, reloadSpeed: 2100,
+                attackWidth: 12, projectileSpeed: 16, spread: 0, projectilesPerAttack: 1, color: '#38bdf8',
+                description: 'Lanza pepinazos misilísticos explosivos que infligen severo castigo por impacto directo.', unlockAt: 150
+            },
+            LARRY_LAWRIE: {
+                id: 'LARRY_LAWRIE', name: 'Los Gemelos', avatar: '🪄', health: 4200, speed: 4.2, damage: 500, range: 360, reloadSpeed: 1100,
+                attackWidth: 15, projectileSpeed: 13, spread: 0, projectilesPerAttack: 1, color: '#34d399',
+                description: '¡Arroja proyectiles cinemáticos por encima de obstáculos! Generan dos explosiones circulares.', unlockAt: 200
+            },
+            CIRIUS: {
+                id: 'CIRIUS', name: 'Cirius', avatar: '⭐', health: 4000, speed: 4.3, damage: 320, range: 400, reloadSpeed: 1000,
+                attackWidth: 12, projectileSpeed: 14, spread: 0, projectilesPerAttack: 3, color: '#f59e0b',
+                description: 'Una auténtica estrella refulgente. Realiza ráfagas triangulares compuestas de esferas doradas.', unlockAt: 250
+            },
+            SPIKE: {
+                id: 'SPIKE', name: 'Cactusín', avatar: '🌵', health: 3200, speed: 3.8, damage: 450, range: 300, reloadSpeed: 2000,
+                attackWidth: 20, projectileSpeed: 12, spread: 0.1, projectilesPerAttack: 3, color: '#4ade80',
+                description: 'Lanza granadas de espinas que explotan en 6 direcciones. ¡Su súper lanza una gran área de daño y ralentización!', unlockAt: 350
+            },
+            RICO: {
+                id: 'RICO', name: 'Rico', avatar: '🔮', health: 2800, speed: 4.5, damage: 320, range: 650, reloadSpeed: 1000,
+                attackWidth: 10, projectileSpeed: 16, spread: 0.05, projectilesPerAttack: 3, color: '#c084fc',
+                description: '¡Sus balas de rebote elástico se reflejan en las paredes adquiriendo +150 de alcance extra!', unlockAt: 700
+            }
+        };
+
+        // CONSTANTS & GAME SETTINGS
+        const ARENA_WIDTH = 4000;
+        const ARENA_HEIGHT = 4000;
+        
+        // PERSISTENCE STATE Variables
+        let userTrophies = parseInt(localStorage.getItem('brawl_trophies') || '0', 10);
+        let brawlersUnlockedAll = localStorage.getItem('brawl_unlocked_all') === 'true';
+        let selectedBrawlerKey = localStorage.getItem('brawl_current_brawler') || 'SHELLY';
+        if (!BRAWLERS_DB[selectedBrawlerKey]) selectedBrawlerKey = 'SHELLY';
+
+        // ENGINE RUNTIME OBJECTS
+        let keys = {};
+        let mouseWorld = { x: 0, y: 0 };
+        let mouseClient = { x: 0, y: 0 };
+        let isAiming = false;
+        let isSuperActivated = false;
+
+        // UI HTML References
+        const menuScreen = document.getElementById('menu-screen');
+        const selectScreen = document.getElementById('select-screen');
+        const gameStage = document.getElementById('game-stage');
+        const outcomeScreen = document.getElementById('outcome-screen');
+        const trophiesCountEl = document.getElementById('trophies-count');
+        
+        // Load stats into header
+        trophiesCountEl.textContent = userTrophies;
+
+        // Populate Character Select Grid
+        const charGrid = document.getElementById('character-grid');
+        let viewingBrawlerKey = selectedBrawlerKey;
+
+        function renderCharacterSelect() {
+            charGrid.innerHTML = '';
+            Object.values(BRAWLERS_DB).forEach(b => {
+                const isLocked = !brawlersUnlockedAll && userTrophies < b.unlockAt;
+                const isSelected = selectedBrawlerKey === b.id;
+                const isViewing = viewingBrawlerKey === b.id;
+                
+                const card = document.createElement('div');
+                card.className = `p-4 rounded-2xl flex flex-col items-center justify-between border-4 cursor-pointer relative shadow-md transition-all ${
+                    isViewing ? 'bg-indigo-900/80 border-yellow-400 scale-[1.03]' : 'bg-slate-900/60 hover:bg-slate-900/90 border-slate-800'
+                } ${isLocked ? 'opacity-70 filter saturate-50' : ''}`;
+                
+                let lockOverlay = '';
+                if (isLocked) {
+                    lockOverlay = `
+                        <div class="absolute inset-0 bg-slate-950/70 rounded-xl flex flex-col items-center justify-center p-2 z-10 text-center font-bold">
+                            <span class="text-3xl">🔒</span>
+                            <span class="text-[9px] font-game text-slate-300 mt-1 uppercase">${b.unlockAt} COPAS</span>
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    ${lockOverlay}
+                    <span class="text-5xl mb-2 drop-shadow-md">${b.avatar}</span>
+                    <span class="font-game text-sm text-center text-white truncate max-w-full">${b.name}</span>
+                    <span class="text-[9px] font-mono mt-0.5" style="color: ${b.color}">${b.id}</span>
+                `;
+                
+                card.onclick = () => {
+                    viewingBrawlerKey = b.id;
+                    renderCharacterSelect();
+                    updateBrawlerDetailPanel(b);
+                };
+                charGrid.appendChild(card);
+            });
+        }
+
+        function updateBrawlerDetailPanel(b) {
+            const isLocked = !brawlersUnlockedAll && userTrophies < b.unlockAt;
+            document.getElementById('detail-icon').textContent = b.avatar;
+            document.getElementById('detail-name').textContent = b.name;
+            document.getElementById('detail-name').style.color = b.color;
+            document.getElementById('detail-desc').textContent = b.description;
+            
+            // Stats Calculations for progress bars
+            const hpPct = Math.min(100, Math.max(15, (b.health / 9000) * 100));
+            const dmgPct = Math.min(100, Math.max(15, ((b.damage * (b.projectilesPerAttack || 1)) / 3000) * 100));
+            const rngPct = Math.min(100, Math.max(15, (b.range / 750) * 100));
+            const rldPct = Math.min(100, Math.max(15, (2500 - b.reloadSpeed) / 20));
+
+            document.getElementById('stat-health-val').textContent = b.health;
+            document.getElementById('stat-health-bar').style.width = hpPct + '%';
+            
+            document.getElementById('stat-damage-val').textContent = b.damage * (b.projectilesPerAttack || 1);
+            document.getElementById('stat-damage-bar').style.width = dmgPct + '%';
+
+            document.getElementById('stat-range-val').textContent = b.range;
+            document.getElementById('stat-range-bar').style.width = rngPct + '%';
+
+            document.getElementById('stat-reload-val').textContent = (b.reloadSpeed / 1000).toFixed(1) + 's';
+            document.getElementById('stat-reload-bar').style.width = rldPct + '%';
+
+            const cBtn = document.getElementById('confirm-select-btn');
+            if (isLocked) {
+                cBtn.textContent = '🔒 BLOQUEADO';
+                cBtn.disabled = true;
+                cBtn.classList.replace('brawl-button', 'brawl-button-red');
+            } else {
+                cBtn.textContent = 'SELECCIONAR';
+                cBtn.disabled = false;
+                if (cBtn.classList.contains('brawl-button-red')) {
+                    cBtn.classList.replace('brawl-button-red', 'brawl-button');
+                }
+            }
+        }
+
+        // Action: Confirm Select
+        document.getElementById('confirm-select-btn').onclick = () => {
+            selectedBrawlerKey = viewingBrawlerKey;
+            localStorage.setItem('brawl_current_brawler', selectedBrawlerKey);
+            triggerMenuUpdate();
+            selectScreen.classList.replace('flex', 'hidden');
+            menuScreen.classList.replace('hidden', 'flex');
+        };
+
+        // Action: Close select brawler screen
+        document.getElementById('close-select-btn').onclick = () => {
+            selectScreen.classList.replace('flex', 'hidden');
+            menuScreen.classList.replace('hidden', 'flex');
+        };
+
+        // Action: Open Select Screen
+        document.getElementById('change-brawler-btn').onclick = () => {
+            viewingBrawlerKey = selectedBrawlerKey;
+            renderCharacterSelect();
+            updateBrawlerDetailPanel(BRAWLERS_DB[viewingBrawlerKey]);
+            menuScreen.classList.replace('flex', 'hidden');
+            selectScreen.classList.replace('hidden', 'flex');
+        };
+
+        // Mod: Add Trophies
+        document.getElementById('add-trophies-btn').onclick = () => {
+            userTrophies += 200;
+            localStorage.setItem('brawl_trophies', userTrophies);
+            trophiesCountEl.textContent = userTrophies;
+            triggerMenuUpdate();
+            audio.playBounce();
+        };
+
+        // Mod: Unlock All
+        document.getElementById('unlock-all-btn').onclick = (e) => {
+            brawlersUnlockedAll = !brawlersUnlockedAll;
+            localStorage.setItem('brawl_unlocked_all', brawlersUnlockedAll ? 'true' : 'false');
+            e.target.textContent = brawlersUnlockedAll ? '🔒 VOLVER AL BLOQUEO' : '🔓 LIBERAR BRAWLERS';
+            triggerMenuUpdate();
+            audio.playBounce();
+        };
+
+        function triggerMenuUpdate() {
+            const current = BRAWLERS_DB[selectedBrawlerKey];
+            document.getElementById('brawler-preview-avatar').textContent = current.avatar;
+            document.getElementById('brawler-preview-name').textContent = current.name;
+            document.getElementById('brawler-preview-name').style.color = current.color;
+            document.getElementById('brawler-preview-desc').textContent = current.description;
+            document.getElementById('brawler-preview-glow').style.backgroundColor = current.color;
+        }
+        triggerMenuUpdate();
+
+        // Standalone Export Package Inject
+        document.getElementById('download-installer-btn').onclick = (e) => {
+            e.preventDefault();
+            const sourceCode = document.documentElement.outerHTML;
+            const blob = new Blob([sourceCode], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'brawl_stars_offline.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        };
+
+
+        // ============================================
+        // GAME ENGINE - DYNAMIC CANVAS PLAYGROUND
+        // ============================================
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Dynamic viewport size
+        let camera = { x: 0, y: 0, scale: 0.9 };
+        let screenWidth = window.innerWidth;
+        let screenHeight = window.innerHeight;
+
+        function resizeCanvas() {
+            screenWidth = window.innerWidth;
+            screenHeight = window.innerHeight;
+            canvas.width = screenWidth;
+            canvas.height = screenHeight;
+        }
+        window.onresize = resizeCanvas;
+        resizeCanvas();
+
+        // Game Entities Database
+        let player = null;
+        let bots = [];
+        let projectiles = [];
+        let obstacles = [];
+        let areaEffects = [];
+        let particles = [];
+        let score = 0;
+        let running = false;
+        let timerStart = 0;
+        let remainingBotsCached = 10;
+
+        function checkCollider(px, py, radius, excludeTypes = []) {
+            for (const obs of obstacles) {
+                if (excludeTypes.includes(obs.type)) continue;
+                const d = Math.sqrt((px - obs.x)**2 + (py - obs.y)**2);
+                if (d < radius + obs.radius) {
+                    return obs;
+                }
+            }
+            return null;
+        }
+
+        // Spawning Map Elements
+        function generateMap() {
+            obstacles = [];
+            
+            // Random internal structures
+            for (let i = 0; i < 35; i++) {
+                const ox = 400 + Math.random() * (ARENA_WIDTH - 800);
+                const oy = 400 + Math.random() * (ARENA_HEIGHT - 800);
+                const oRadius = 70 + Math.random() * 80;
+                
+                // Deciding type: bush, wall, water, gem box
+                const rnd = Math.random();
+                let type = 'wall';
+                if (rnd < 0.45) type = 'bush';
+                else if (rnd < 0.70) type = 'water';
+                else if (rnd < 0.82) type = 'gem';
+                
+                obstacles.push({
+                    id: 'obs-' + i,
+                    x: ox,
+                    y: oy,
+                    radius: oRadius,
+                    type: type,
+                    health: 100,
+                    maxHealth: 100,
+                    angle: 0
+                });
+            }
+        }
+
+        function createExplosion(cx, cy, color, count = 12, size = 15) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 2 + Math.random() * 10;
+                particles.push({
+                    x: cx,
+                    y: cy,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    color: color,
+                    radius: 3 + Math.random() * size / 2,
+                    life: 1.0,
+                    decay: 0.02 + Math.random() * 0.04
+                });
+            }
+        }
+
+        // BOT SPAWNER
+        function generateBots() {
+            bots = [];
+            const types = Object.keys(BRAWLERS_DB);
+            for (let i = 0; i < 11; i++) {
+                const bType = types[Math.floor(Math.random() * types.length)];
+                const stats = BRAWLERS_DB[bType];
+                
+                // Random position
+                const bx = 300 + Math.random() * (ARENA_WIDTH - 600);
+                const by = 300 + Math.random() * (ARENA_HEIGHT - 600);
+                
+                bots.push({
+                    id: 'bot-' + i,
+                    name: 'Bot ' + stats.name,
+                    x: bx,
+                    y: by,
+                    brawlerType: bType,
+                    color: stats.color,
+                    avatar: stats.avatar,
+                    health: stats.health,
+                    maxHealth: stats.health,
+                    speed: stats.speed,
+                    radius: stats.radius || 28,
+                    ammo: 3,
+                    reloading: 0,
+                    angle: Math.random() * Math.PI * 2,
+                    state: 'patrol',
+                    targetId: null,
+                    lastDecision: 0,
+                    hitFlash: 0
+                });
+            }
+        }
+
+        // JOYSTICK Virtual controller on Touchscreens
+        let touchStartPos = null;
+        let touchCurPos = null;
+        let touchMoveFactor = { x: 0, y: 0 };
+
+        const touchArea = document.getElementById('touch-movement-area');
+        const touchStick = document.getElementById('touch-movement-stick');
+
+        touchArea.ontouchstart = (e) => {
+            const touch = e.touches[0];
+            const rect = touchArea.getBoundingClientRect();
+            touchStartPos = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+            touchCurPos = { x: touch.clientX, y: touch.clientY };
+            isAiming = false;
+        };
+
+        touchArea.ontouchmove = (e) => {
+            if (!touchStartPos) return;
+            const touch = e.touches[0];
+            touchCurPos = { x: touch.clientX, y: touch.clientY };
+            
+            const dx = touchCurPos.x - touchStartPos.x;
+            const dy = touchCurPos.y - touchStartPos.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            const maxDist = 60;
+            
+            let pullX = dx;
+            let pullY = dy;
+            if (dist > maxDist) {
+                pullX = (dx / dist) * maxDist;
+                pullY = (dy / dist) * maxDist;
+            }
+            
+            touchStick.style.transform = `translate(${pullX}px, ${pullY}px)`;
+            touchMoveFactor = { x: pullX / maxDist, y: pullY / maxDist };
+        };
+
+        touchArea.ontouchend = () => {
+            touchStartPos = null;
+            touchCurPos = null;
+            touchStick.style.transform = `translate(0px, 0px)`;
+            touchMoveFactor = { x: 0, y: 0 };
+        };
+
+        // SUPER BUTTON TRIGGERS ON PHONE TAP
+        const hudSuperBtn = document.getElementById('hud-super-btn');
+        const hudSuperGlow = document.getElementById('hud-super-glow');
+        const hudSuperRecharge = document.getElementById('hud-super-recharge');
+
+        hudSuperBtn.onclick = (e) => {
+            e.stopPropagation();
+            if (player && player.superCharge >= 1.0) {
+                isSuperActivated = !isSuperActivated;
+                hudSuperBtn.style.transform = isSuperActivated ? 'scale(1.2) rotate(15deg)' : 'scale(1.0)';
+                if (isSuperActivated) audio.playSuperCast();
+            }
+        };
+
+
+        // START GAME LOOP TRIGGER
+        document.getElementById('play-button').onclick = () => {
+            audio.init();
+            
+            // Set Player state
+            const charStats = BRAWLERS_DB[selectedBrawlerKey];
+            player = {
+                id: 'player',
+                name: 'TÚ',
+                x: 2000,
+                y: 2000,
+                brawlerType: selectedBrawlerKey,
+                health: charStats.health,
+                maxHealth: charStats.health,
+                speed: charStats.speed,
+                radius: charStats.radius || 28,
+                ammo: 3,
+                reloading: 0,
+                superCharge: 0.0, // progress 0 to 1
+                angle: 0,
+                hitFlash: 0
+            };
+
+            generateMap();
+            generateBots();
+            
+            projectiles = [];
+            areaEffects = [];
+            particles = [];
+            running = true;
+            timerStart = Date.now();
+            score = 1000; // default initial potential rank values
+
+            menuScreen.classList.replace('flex', 'hidden');
+            gameStage.classList.replace('hidden', 'block');
+            
+            // HUD Init Update
+            document.getElementById('hud-super-icon').style.opacity = '0.3';
+            isSuperActivated = false;
+            hudSuperBtn.style.transform = 'scale(1.0)';
+
+            requestAnimationFrame(gameLoop);
+            
+            showGamePrompt('¡SUPERVIVENCIA EN SOLITARIO! APUNTA CON EL PUNTERO');
+        };
+
+        document.getElementById('exit-match-btn').onclick = () => {
+            terminateMatch(false, remainingBotsCached + 1, -5);
+        };
+
+        function showGamePrompt(text) {
+            const prompt = document.getElementById('game-prompt-feed');
+            prompt.textContent = text;
+            prompt.style.opacity = '1.0';
+            setTimeout(() => {
+                prompt.style.opacity = '0.0';
+            }, 3000);
+        }
+
+        // GAME TERMINATE MODAL ACTIONS
+        function terminateMatch(victory, rank, scoreDiff) {
+            running = false;
+            gameStage.classList.replace('block', 'hidden');
+            outcomeScreen.classList.replace('hidden', 'flex');
+            
+            audio.playOutcome(victory);
+
+            const oShield = document.getElementById('outcome-shield');
+            const oTitle = document.getElementById('outcome-title');
+            const oSub = document.getElementById('outcome-subtitle');
+            const oRank = document.getElementById('outcome-rank-val');
+            const oDiff = document.getElementById('outcome-diff-val');
+
+            oRank.textContent = '#' + rank;
+            
+            if (victory) {
+                oShield.textContent = '🏆';
+                oTitle.textContent = '¡VICTORIA!';
+                oTitle.className = 'text-5xl font-game text-yellow-400 mb-2 drop-shadow-[0_4px_0_rgba(180,83,9,1)]';
+                oSub.textContent = 'HAS ELIMINADO A TODOS LOS BOT_ENEMIGOS';
+                oDiff.className = 'text-3xl font-game text-green-400';
+                oDiff.textContent = '+' + scoreDiff;
+            } else {
+                oShield.textContent = '💀';
+                oTitle.textContent = '¡DERROTA!';
+                oTitle.className = 'text-5xl font-game text-rose-500 mb-2 drop-shadow-[0_4px_0_rgba(127,29,29,1)]';
+                oSub.textContent = 'TE HA ELIMINADO UN EXPONENTE DE I.A.';
+                oDiff.className = 'text-3xl font-game text-rose-400';
+                oDiff.textContent = scoreDiff;
+            }
+
+            userTrophies = Math.max(0, userTrophies + scoreDiff);
+            localStorage.setItem('brawl_trophies', userTrophies);
+            trophiesCountEl.textContent = userTrophies;
+        }
+
+        document.getElementById('outcome-continue-btn').onclick = () => {
+            outcomeScreen.classList.replace('flex', 'hidden');
+            menuScreen.classList.replace('hidden', 'flex');
+            triggerMenuUpdate();
+        };
+
+
+        // ============================================
+        // GAME ENGINE - MAIN RECURSIVE UPDATE FRAME
+        // ============================================
+        let lastTime = 0;
+
+        function gameLoop(time) {
+            if (!running) return;
+
+            if (!lastTime) lastTime = time;
+            const dt = Math.max(0.1, Math.min((time - lastTime) / 16.67, 4));
+            lastTime = time;
+
+            updateLogic(dt);
+            renderScene();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // GAME LAUNCH ATTACK PROCESS
+        function performAttack(attacker, isSuperCast) {
+            const bStats = BRAWLERS_DB[attacker.brawlerType];
+            
+            // Check standard ammunition rules
+            if (!isSuperCast) {
+                if (attacker.ammo < 1.0) return;
+                attacker.ammo -= 1.0;
+            }
+
+            audio.playShoot(attacker.brawlerType);
+            
+            const originAngle = attacker.angle;
+            
+            // SPECIFIC ATTACKS CONFIGURATION
+            if (isSuperCast && attacker.brawlerType === 'RICO') {
+                // Rico Super attack: 15 bullets with long reflection capacity
+                let bulletCount = 15;
+                for (let i = 0; i < bulletCount; i++) {
+                    const deviation = (Math.random() - 0.5) * 0.05;
+                    const bAngle = originAngle + deviation;
+                    const velocity = bStats.projectileSpeed * 1.35; // Rico super has faster projectiles
+                    
+                    setTimeout(() => {
+                        if (!running) return;
+                        projectiles.push({
+                            id: 'proj-' + Math.random(),
+                            ownerId: attacker.id,
+                            brawlerType: 'RICO',
+                            x: attacker.x + Math.cos(bAngle) * (attacker.radius + 15),
+                            y: attacker.y + Math.sin(bAngle) * (attacker.radius + 15),
+                            vx: Math.cos(bAngle) * velocity,
+                            vy: Math.sin(bAngle) * velocity,
+                            damage: bStats.damage * 1.25,
+                            rangeRemaining: 1500, // Super range extended
+                            radius: 8,
+                            color: '#e9d5ff', // Purple sparkle glow
+                            bounces: 6 // Super ball bounce duration
+                        });
+                    }, i * 40);
+                }
+            } else if (isSuperCast && attacker.brawlerType === 'SPIKE') {
+                // Spike Super: Slowness/Damage Ground circle
+                const zoneX = attacker.x + Math.cos(originAngle) * 350;
+                const zoneY = attacker.y + Math.sin(originAngle) * 350;
+                
+                areaEffects.push({
+                    id: 'spike-super-' + Math.random(),
+                    ownerId: attacker.id,
+                    type: 'spike_super',
+                    x: zoneX,
+                    y: zoneY,
+                    radius: 250, // Massive green ground circle de Spike
+                    duration: 3000, // dures 3 seconds
+                    startTime: Date.now(),
+                    damagePerSecond: 1500, // 1500 damage per second
+                    color: '#22c55e'
+                });
+                createExplosion(zoneX, zoneY, '#4ade80', 20);
+            } else if (attacker.brawlerType === 'RICO') {
+                // Rico Normal attack: Multiple bouncing bullets
+                for (let i = 0; i < bStats.projectilesPerAttack; i++) {
+                    const spread = (i - 1) * 0.06;
+                    const bAngle = originAngle + spread;
+                    setTimeout(() => {
+                        if (!running) return;
+                        projectiles.push({
+                            id: 'proj-' + Math.random(),
+                            ownerId: attacker.id,
+                            brawlerType: 'RICO',
+                            x: attacker.x + Math.cos(bAngle) * (attacker.radius + 12),
+                            y: attacker.y + Math.sin(bAngle) * (attacker.radius + 12),
+                            vx: Math.cos(bAngle) * bStats.projectileSpeed,
+                            vy: Math.sin(bAngle) * bStats.projectileSpeed,
+                            damage: bStats.damage,
+                            rangeRemaining: bStats.range,
+                            radius: 7,
+                            color: '#d8b4fe',
+                            bounces: 3
+                        });
+                    }, i * 55);
+                }
+            } else if (attacker.brawlerType === 'SHELLY') {
+                // Shelly Shotgun dispersion spread
+                for (let i = 0; i < bStats.projectilesPerAttack; i++) {
+                    const spread = (i - 2) * 0.12; 
+                    const bAngle = originAngle + spread;
+                    projectiles.push({
+                        id: 'proj-' + Math.random(),
+                        ownerId: attacker.id,
+                        brawlerType: 'SHELLY',
+                        x: attacker.x + Math.cos(bAngle) * (attacker.radius + 10),
+                        y: attacker.y + Math.sin(bAngle) * (attacker.radius + 10),
+                        vx: Math.cos(bAngle) * bStats.projectileSpeed,
+                        vy: Math.sin(bAngle) * bStats.projectileSpeed,
+                        damage: bStats.damage,
+                        rangeRemaining: bStats.range,
+                        radius: 5,
+                        color: '#f3e8ff'
+                    });
+                }
+            } else if (attacker.brawlerType === 'COLT') {
+                // Colt Machinegun cascade
+                for (let i = 0; i < bStats.projectilesPerAttack; i++) {
+                    setTimeout(() => {
+                        if (!running) return;
+                        projectiles.push({
+                            id: 'proj-' + Math.random(),
+                            ownerId: attacker.id,
+                            brawlerType: 'COLT',
+                            x: attacker.x + Math.cos(originAngle) * (attacker.radius + 10),
+                            y: attacker.y + Math.sin(originAngle) * (attacker.radius + 10),
+                            vx: Math.cos(originAngle) * bStats.projectileSpeed,
+                            vy: Math.sin(originAngle) * bStats.projectileSpeed,
+                            damage: bStats.damage,
+                            rangeRemaining: bStats.range,
+                            radius: 5,
+                            color: '#fca5a5'
+                        });
+                    }, i * 65);
+                }
+            } else if (attacker.brawlerType === 'BROCK') {
+                // Brock high caliber missile
+                projectiles.push({
+                    id: 'proj-' + Math.random(),
+                    ownerId: attacker.id,
+                    brawlerType: 'BROCK',
+                    x: attacker.x + Math.cos(originAngle) * (attacker.radius + 15),
+                    y: attacker.y + Math.sin(originAngle) * (attacker.radius + 15),
+                    vx: Math.cos(originAngle) * bStats.projectileSpeed,
+                    vy: Math.sin(originAngle) * bStats.projectileSpeed,
+                    damage: bStats.damage,
+                    rangeRemaining: bStats.range,
+                    radius: 12,
+                    color: '#0284c7',
+                    explosion: true
+                });
+            } else if (attacker.brawlerType === 'POCO') {
+                // Poco music shockwave
+                projectiles.push({
+                    id: 'proj-' + Math.random(),
+                    ownerId: attacker.id,
+                    brawlerType: 'POCO',
+                    x: attacker.x + Math.cos(originAngle) * (attacker.radius + 15),
+                    y: attacker.y + Math.sin(originAngle) * (attacker.radius + 15),
+                    vx: Math.cos(originAngle) * bStats.projectileSpeed,
+                    vy: Math.sin(originAngle) * bStats.projectileSpeed,
+                    damage: bStats.damage,
+                    rangeRemaining: bStats.range,
+                    radius: bStats.attackWidth / 2.5,
+                    color: '#fef08a'
+                });
+            } else if (attacker.brawlerType === 'SPIKE') {
+                // Spike thorn grenade: explodes on max range/walls
+                projectiles.push({
+                    id: 'proj-' + Math.random(),
+                    ownerId: attacker.id,
+                    brawlerType: 'SPIKE',
+                    x: attacker.x + Math.cos(originAngle) * (attacker.radius + 12),
+                    y: attacker.y + Math.sin(originAngle) * (attacker.radius + 12),
+                    vx: Math.cos(originAngle) * bStats.projectileSpeed,
+                    vy: Math.sin(originAngle) * bStats.projectileSpeed,
+                    damage: bStats.damage,
+                    rangeRemaining: bStats.range,
+                    radius: 10,
+                    color: '#86efac',
+                    isSpikeGrenade: true
+                });
+            } else { // default simple single shots
+                for (let i = 0; i < bStats.projectilesPerAttack; i++) {
+                    const dev = (i - (bStats.projectilesPerAttack - 1)/2) * 0.08;
+                    const bAngle = originAngle + dev;
+                    projectiles.push({
+                        id: 'proj-' + Math.random(),
+                        ownerId: attacker.id,
+                        brawlerType: attacker.brawlerType,
+                        x: attacker.x + Math.cos(bAngle) * (attacker.radius + 10),
+                        y: attacker.y + Math.sin(bAngle) * (attacker.radius + 10),
+                        vx: Math.cos(bAngle) * bStats.projectileSpeed,
+                        vy: Math.sin(bAngle) * bStats.projectileSpeed,
+                        damage: bStats.damage,
+                        rangeRemaining: bStats.range,
+                        radius: 6,
+                        color: bStats.color
+                    });
+                }
+            }
+
+            // Post-attack charging / super charge reset
+            if (isSuperCast) {
+                attacker.superCharge = 0.0;
+                isSuperActivated = false;
+                hudSuperBtn.style.transform = 'scale(1.0)';
+            }
+        }
+
+
+        // MOVEMENT SPEED PENALTIES (30% reduction in ground spike circles)
+        function getSpeedMultiplier(entity) {
+            let multiplier = 1.0;
+            areaEffects.forEach(ae => {
+                if (ae.type === 'spike_super' && ae.ownerId !== entity.id) {
+                    const dist = Math.sqrt((entity.x - ae.x)**2 + (entity.y - ae.y)**2);
+                    if (dist < ae.radius) {
+                        multiplier = Math.min(multiplier, 0.7); // bájame la velocidad un 30%
+                    }
+                }
+            });
+            return multiplier;
+        }
+
+
+        // LOGIC UPDATE: MOVEMENT, COLLISION, BEHAVIORS
+        function updateLogic(dt) {
+            // MATCH TIMER UPDATE
+            const timerSec = Math.floor((Date.now() - timerStart) / 1000);
+            const minutes = String(Math.floor(timerSec / 60)).padStart(2, '0');
+            const seconds = String(timerSec % 60).padStart(2, '0');
+            document.getElementById('match-timer-val').textContent = minutes + ':' + seconds;
+
+            // Player Ammo Recovery
+            if (player.ammo < 3) {
+                const charStats = BRAWLERS_DB[player.brawlerType];
+                player.ammo = Math.min(3, player.ammo + (dt / (charStats.reloadSpeed / 16.67)));
+            }
+
+            // Flashes reduction
+            if (player.hitFlash > 0) player.hitFlash -= dt * 2;
+
+            // AREA EFFECT TICKS
+            areaEffects = areaEffects.filter(ae => {
+                const age = Date.now() - ae.startTime;
+                if (age > ae.duration) return false;
+
+                // Ticking damage on characters
+                const secPart = dt / 60;
+                const damageThisFrame = ae.damagePerSecond * secPart;
+                
+                // Victimize Player and Bots
+                const victims = [player, ...bots];
+                victims.forEach(v => {
+                    if (v.id === ae.ownerId) return; // Immune to own Super
+                    const dist = Math.sqrt((v.x - ae.x)**2 + (v.y - ae.y)**2);
+                    if (dist < ae.radius) {
+                        v.health -= damageThisFrame;
+                        if (v.hitFlash <= 0 && Math.random() < 0.05) v.hitFlash = 3;
+                    }
+                });
+
+                return true;
+            });
+
+            // Joystick/Keyboard Movement logic
+            let moveX = 0;
+            let moveY = 0;
+
+            if (keys['w'] || keys['W'] || keys['ArrowUp']) moveY -= 1;
+            if (keys['s'] || keys['S'] || keys['ArrowDown']) moveY += 1;
+            if (keys['a'] || keys['A'] || keys['ArrowLeft']) moveX -= 1;
+            if (keys['d'] || keys['D'] || keys['ArrowRight']) moveX += 1;
+
+            if (touchStartPos) {
+                moveX = touchMoveFactor.x;
+                moveY = touchMoveFactor.y;
+            }
+
+            if (moveX !== 0 || moveY !== 0) {
+                const length = Math.sqrt(moveX * moveX + moveY * moveY);
+                const sMult = getSpeedMultiplier(player);
+                const speedStep = (BRAWLERS_DB[player.brawlerType].speed * sMult) * dt * 1.5;
+                
+                const nextX = player.x + (moveX / length) * speedStep;
+                const nextY = player.y + (moveY / length) * speedStep;
+
+                // check boundaries + obstacles
+                if (!checkCollider(nextX, player.y, player.radius, ['bush', 'gem'])) {
+                    player.x = nextX;
+                }
+                if (!checkCollider(player.x, nextY, player.radius, ['bush', 'gem'])) {
+                    player.y = nextY;
+                }
+                
+                // Arena Box constraints
+                player.x = Math.max(player.radius + 10, Math.min(ARENA_WIDTH - player.radius - 10, player.x));
+                player.y = Math.max(player.radius + 10, Math.min(ARENA_HEIGHT - player.radius - 10, player.y));
+            }
+
+            // Face angle update based on aiming
+            if (isAiming) {
+                player.angle = Math.atan2(mouseWorld.y - player.y, mouseWorld.x - player.x);
+            }
+
+            // UPDATE BOT I.A. BEHAVIORS
+            bots.forEach((bot, bIdx) => {
+                if (bot.health <= 0) return;
+
+                if (bot.hitFlash > 0) bot.hitFlash -= dt * 2;
+
+                // Ammo loading
+                const bStats = BRAWLERS_DB[bot.brawlerType];
+                if (bot.ammo < 3) {
+                    bot.ammo = Math.min(3, bot.ammo + (dt / (bStats.reloadSpeed / 16.67)));
+                }
+
+                // AI state machine tick
+                const now = Date.now();
+                if (now - bot.lastDecision > 1000 + Math.random() * 800) {
+                    bot.lastDecision = now;
+                    // Detect closest opponent
+                    let closest = null;
+                    let closestDist = 99999;
+                    
+                    const opponents = [player, ...bots.filter(b => b.id !== bot.id)];
+                    opponents.forEach(o => {
+                        if (o.health <= 0) return;
+                        const dist = Math.sqrt((o.x - bot.x)**2 + (o.y - bot.y)**2);
+                        if (dist < closestDist) {
+                            closestDist = dist;
+                            closest = o;
+                        }
+                    });
+
+                    if (closest && closestDist < 1200) {
+                        bot.state = closestDist < 400 ? 'flee' : 'fight';
+                        bot.targetId = closest.id;
+                    } else {
+                        bot.state = 'patrol';
+                        bot.targetId = null;
+                        bot.angle = Math.random() * Math.PI * 2; // general heading direction
+                    }
+                }
+
+                // Actions corresponding to state
+                const sMult = getSpeedMultiplier(bot);
+                const botSpd = bot.speed * 0.95 * sMult * dt * 1.5;
+                
+                if (bot.state === 'patrol') {
+                    const nx = bot.x + Math.cos(bot.angle) * botSpd * 0.5;
+                    const ny = bot.y + Math.sin(bot.angle) * botSpd * 0.5;
+                    if (!checkCollider(nx, bot.y, bot.radius, ['bush', 'gem'])) bot.x = nx;
+                    if (!checkCollider(bot.x, ny, bot.radius, ['bush', 'gem'])) bot.y = ny;
+                } else {
+                    const target = bot.targetId === 'player' ? player : bots.find(b => b.id === bot.targetId);
+                    if (target && target.health > 0) {
+                        const angleTo = Math.atan2(target.y - bot.y, target.x - bot.x);
+                        if (bot.state === 'fight') {
+                            bot.angle = angleTo;
+                            // Move closer or attack
+                            const dist = Math.sqrt((target.x - bot.x)**2 + (target.y - bot.y)**2);
+                            if (dist > BRAWLERS_DB[bot.brawlerType].range * 0.8) {
+                                const nx = bot.x + Math.cos(angleTo) * botSpd;
+                                const ny = bot.y + Math.sin(angleTo) * botSpd;
+                                if (!checkCollider(nx, bot.y, bot.radius, ['bush', 'gem'])) bot.x = nx;
+                                if (!checkCollider(bot.x, ny, bot.radius, ['bush', 'gem'])) bot.y = ny;
+                            } else if (bot.ammo >= 1.0) {
+                                performAttack(bot, false); 
+                            }
+                        } else if (bot.state === 'flee') {
+                            bot.angle = angleTo + Math.PI; // run opposite direct
+                            const nx = bot.x - Math.cos(angleTo) * botSpd;
+                            const ny = bot.y - Math.sin(angleTo) * botSpd;
+                            if (!checkCollider(nx, bot.y, bot.radius, ['bush', 'gem'])) bot.x = nx;
+                            if (!checkCollider(bot.x, ny, bot.radius, ['bush', 'gem'])) bot.y = ny;
+                        }
+                    }
+                }
+
+                bot.x = Math.max(bot.radius + 15, Math.min(ARENA_WIDTH - bot.radius - 15, bot.x));
+                bot.y = Math.max(bot.radius + 15, Math.min(ARENA_HEIGHT - bot.radius - 15, bot.y));
+            });
+
+            // Update Projectiles Bouncing Math
+            projectiles = projectiles.filter(p => {
+                const nextX = p.x + p.vx * dt;
+                const nextY = p.y + p.vy * dt;
+                
+                p.rangeRemaining -= Math.sqrt(p.vx*p.vx + p.vy*p.vy) * dt;
+                
+                if (p.rangeRemaining <= 0) {
+                    if (p.isSpikeGrenade) triggerSpikeSparks(p.x, p.y, p.ownerId);
+                    if (p.explosion) triggerBrockExplode(p.x, p.y, p.ownerId);
+                    return false;
+                }
+
+                // Wall Collision Checks
+                const coll = checkCollider(nextX, nextY, p.radius, ['bush', 'gem', 'water']);
+                if (coll) {
+                    if (p.bounces && p.bounces > 0) {
+                        // Bouncing physics! Let's reflect off target circular normal!
+                        const normalX = (p.x - coll.x);
+                        const normalY = (p.y - coll.y);
+                        const length = Math.sqrt(normalX*normalX + normalY*normalY);
+                        
+                        if (length > 0) {
+                            const nx = normalX / length;
+                            const ny = normalY / length;
+                            const dotProd = p.vx * nx + p.vy * ny;
+                            
+                            p.vx = p.vx - 2 * dotProd * nx;
+                            p.vy = p.vy - 2 * dotProd * ny;
+                            p.bounces--;
+                            p.rangeRemaining += 150; // Extra bounce range like Rico!
+                            
+                            p.x += p.vx * dt * 1.5;
+                            p.y += p.vy * dt * 1.5;
+                            
+                            audio.playBounce();
+                            return true;
+                        }
+                    }
+                    if (p.isSpikeGrenade) triggerSpikeSparks(p.x, p.y, p.ownerId);
+                    if (p.explosion) triggerBrockExplode(p.x, p.y, p.ownerId);
+                    return false; // Absorb standard bullet
+                }
+
+                p.x = nextX;
+                p.y = nextY;
+
+                // Hit Detection against victims
+                const targets = [player, ...bots];
+                for (let i = 0; i < targets.length; i++) {
+                    const t = targets[i];
+                    if (t.health <= 0 || t.id === p.ownerId) continue;
+                    
+                    const d = Math.sqrt((t.x - p.x)**2 + (t.y - p.y)**2);
+                    if (d < p.radius + t.radius) {
+                        t.health -= p.damage;
+                        t.hitFlash = 3;
+                        audio.playHit();
+
+                        // Charge Player's Super on successful hit
+                        if (p.ownerId === 'player') {
+                            player.superCharge = Math.min(1.0, player.superCharge + 0.08);
+                        }
+
+                        if (p.explosion) triggerBrockExplode(p.x, p.y, p.ownerId);
+
+                        return false; // Absorb projectile
+                    }
+                }
+                
+                return true;
+            });
+
+            // Particles system logic
+            particles = particles.filter(pt => {
+                pt.x += pt.vx * dt;
+                pt.y += pt.vy * dt;
+                pt.life -= pt.decay * dt;
+                return pt.life > 0;
+            });
+
+            // Clean up dead bots / players
+            bots = bots.filter(b => {
+                if (b.health <= 0) {
+                    createExplosion(b.x, b.y, b.color, 25, 20);
+                    return false;
+                }
+                return true;
+            });
+
+            remainingBotsCached = bots.length;
+            document.getElementById('live-bots-count').textContent = remainingBotsCached;
+
+            // Super Charge glow animation
+            if (player.superCharge >= 1.0) {
+                document.getElementById('hud-super-icon').style.opacity = '1.0';
+                document.getElementById('hud-super-icon').style.color = '#fbbf24';
+                hudSuperGlow.style.backgroundColor = 'rgba(245, 158, 11, 0.45)';
+                hudSuperRecharge.style.height = '100%';
+            } else {
+                document.getElementById('hud-super-icon').style.opacity = '0.3';
+                document.getElementById('hud-super-icon').style.color = '#64748b';
+                hudSuperGlow.style.backgroundColor = 'rgba(245, 158, 11, 0.0)';
+                hudSuperRecharge.style.height = (player.superCharge * 100) + '%';
+            }
+
+            // Game over thresholds
+            if (player.health <= 0) {
+                terminateMatch(false, remainingBotsCached + 1, -10 + Math.floor(remainingBotsCached / 2));
+            } else if (remainingBotsCached === 0) {
+                terminateMatch(true, 1, 15);
+            }
+        }
+
+        // Custom Trigger: Spike Explode Sparks
+        function triggerSpikeSparks(sx, sy, ownerId) {
+            createExplosion(sx, sy, '#4ade80', 6, 8);
+            for (let i = 0; i < 6; i++) {
+                const ang = (i / 6) * Math.PI * 2;
+                projectiles.push({
+                    id: 'spike-spark-' + Math.random(),
+                    ownerId: ownerId,
+                    brawlerType: 'SPIKE',
+                    x: sx,
+                    y: sy,
+                    vx: Math.cos(ang) * 9,
+                    vy: Math.sin(ang) * 9,
+                    damage: 250,
+                    rangeRemaining: 200,
+                    radius: 4,
+                    color: '#86efac'
+                });
+            }
+        }
+
+        // Custom Trigger: Brock Explosions
+        function triggerBrockExplode(ex, ey, ownerId) {
+            createExplosion(ex, ey, '#fb923c', 15, 25);
+            const rRadius = 140;
+            const victims = [player, ...bots];
+            victims.forEach(v => {
+                if (v.id === ownerId || v.health <= 0) return;
+                const dist = Math.sqrt((v.x - ex)**2 + (v.y - ey)**2);
+                if (dist < rRadius) {
+                    v.health -= 350; // extra explosion damage split
+                    v.hitFlash = 3;
+                }
+            });
+        }
+
+
+        // ============================================
+        // RENDERING CANVAS PIPELINE (CAMERA FOCUS)
+        // ============================================
+        function renderScene() {
+            ctx.clearRect(0, 0, screenWidth, screenHeight);
+
+            // Camera target interpolation around Player
+            camera.x = player.x - screenWidth / (2 * camera.scale);
+            camera.y = player.y - screenHeight / (2 * camera.scale);
+
+            // Clamping camera within map margins
+            camera.x = Math.max(0, Math.min(ARENA_WIDTH - screenWidth / camera.scale, camera.x));
+            camera.y = Math.max(0, Math.min(ARENA_HEIGHT - screenHeight / camera.scale, camera.y));
+
+            ctx.save();
+            ctx.scale(camera.scale, camera.scale);
+            ctx.translate(-camera.x, -camera.y);
+
+            // Draw SAND GRASSLANDS MAP Background
+            ctx.fillStyle = '#f59e0b'; // Sands texture
+            ctx.fillRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
+
+            // Map grid texture lines
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            const gridSz = 160;
+            for (let x = 0; x < ARENA_WIDTH; x += gridSz) {
+                ctx.moveTo(x, 0); ctx.lineTo(x, ARENA_HEIGHT);
+            }
+            for (let y = 0; y < ARENA_HEIGHT; y += gridSz) {
+                ctx.moveTo(0, y); ctx.lineTo(ARENA_WIDTH, y);
+            }
+            ctx.stroke();
+
+            // OUTER MAP BORDER LIMITS
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 15;
+            ctx.strokeRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
+
+
+            // DRAW Ground Area Effects FIRST (Like Spike's super spiky circle)
+            areaEffects.forEach(ae => {
+                ctx.save();
+                
+                const timeOsc = Date.now();
+                const pulse = 1.0 + Math.sin(timeOsc * 0.008) * 0.04;
+                const sizeRadius = ae.radius * pulse;
+
+                // Base ground circle
+                ctx.fillStyle = ae.color + '44'; // Alpha transparancy
+                ctx.strokeStyle = ae.color;
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(ae.x, ae.y, sizeRadius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Draw Ground Rotating Spikes inside Spike Super (Circulo grande con pinchos en el suelo)
+                if (ae.type === 'spike_super') {
+                    ctx.fillStyle = '#15803d'; // Raw forest green spikes
+                    for (let i = 0; i < 16; i++) {
+                        const ang = (i / 16) * Math.PI * 2 + (timeOsc * 0.0016);
+                        const radiusOffset = ae.radius * (0.35 + (i % 3) * 0.22);
+                        const sx = ae.x + Math.cos(ang) * radiusOffset;
+                        const sy = ae.y + Math.sin(ang) * radiusOffset;
+
+                        ctx.beginPath();
+                        ctx.moveTo(sx, sy - 14);
+                        ctx.lineTo(sx + 10, sy + 10);
+                        ctx.lineTo(sx - 10, sy + 10);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                }
+
+                ctx.restore();
+            });
+
+
+            // AIMING TARGETING PREVIEW LINE (RICO BOUNCING SIGHT INSIDE CALC)
+            if (isAiming && player) {
+                ctx.save();
+                ctx.strokeStyle = isSuperActivated ? '#ef4444' : '#3b82f6';
+                ctx.fillStyle = ctx.strokeStyle;
+                ctx.lineWidth = 4;
+                ctx.setLineDash([10, 8]);
+
+                const charStats = BRAWLERS_DB[player.brawlerType];
+                
+                if (player.brawlerType === 'RICO') {
+                    // RICO SUPER BOUNCING PREVIEW (ver como cambia el angulo en la mira al rebotar)
+                    let pX = player.x;
+                    let pY = player.y;
+                    let targetAn = player.angle;
+                    
+                    let curVX = Math.cos(targetAn);
+                    let curVY = Math.sin(targetAn);
+                    let remRange = isSuperActivated ? 1400 : charStats.range;
+                    let bounces = isSuperActivated ? 6 : 3;
+
+                    ctx.beginPath();
+                    ctx.moveTo(pX, pY);
+
+                    const bouncePoints = [];
+                    while (remRange > 0) {
+                        const stepStep = 6;
+                        const nx = pX + curVX * stepStep;
+                        const ny = pY + curVY * stepStep;
+
+                        // Check collision with wall obstacle
+                        const coll = checkCollider(nx, ny, 10, ['bush', 'gem', 'water']);
+                        
+                        if (coll && bounces > 0) {
+                            // Circular bounce reflection normal (cambiar angulo)
+                            const normalX = pX - coll.x;
+                            const normalY = pY - coll.y;
+                            const length = Math.sqrt(normalX*normalX + normalY*normalY);
+                            
+                            if (length > 0) {
+                                const nxNormal = normalX / length;
+                                const nyNormal = normalY / length;
+                                const dot = curVX * nxNormal + curVY * nyNormal;
+                                
+                                curVX = curVX - 2 * dot * nxNormal;
+                                curVY = curVY - 2 * dot * nyNormal;
+                                bounces--;
+                                remRange += 100; // Rico range reward on bounces
+                                bouncePoints.push({ x: pX, y: pY });
+                            }
+                        } else if (nx < 10 || nx > ARENA_WIDTH - 10 || ny < 10 || ny > ARENA_HEIGHT - 10) {
+                            break;
+                        }
+
+                        pX = nx;
+                        pY = ny;
+                        ctx.lineTo(pX, pY);
+                        remRange -= stepStep;
+                    }
+                    ctx.stroke();
+
+                    // Draw circles at bounce points
+                    ctx.fillStyle = '#ffffff';
+                    ctx.setLineDash([]);
+                    bouncePoints.forEach(bp => {
+                        ctx.beginPath();
+                        ctx.arc(bp.x, bp.y, 8, 0, Math.PI*2);
+                        ctx.fill();
+                    });
+
+                    // Draw end destination bubble
+                    ctx.beginPath();
+                    ctx.arc(pX, pY, 14, 0, Math.PI*2);
+                    ctx.fill();
+
+                } else if (isSuperActivated && player.brawlerType === 'SPIKE') {
+                    // SPIKE SUPER LANDING POINT PREVIEW CIRCLE
+                    const sRadius = 250;
+                    const zoneX = player.x + Math.cos(player.angle) * 350;
+                    const zoneY = player.y + Math.sin(player.angle) * 350;
+
+                    ctx.beginPath();
+                    ctx.arc(zoneX, zoneY, sRadius, 0, Math.PI*2);
+                    ctx.fillStyle = 'rgba(74, 222, 128, 0.2)';
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.arc(zoneX, zoneY, 10, 0, Math.PI*2);
+                    ctx.fillStyle = '#22c55e';
+                    ctx.fill();
+                } else {
+                    // Standard aiming guideline
+                    const aRange = isSuperActivated ? charStats.range * 1.3 : charStats.range;
+                    const toX = player.x + Math.cos(player.angle) * aRange;
+                    const toY = player.y + Math.sin(player.angle) * aRange;
+                    
+                    ctx.beginPath();
+                    ctx.moveTo(player.x, player.y);
+                    ctx.lineTo(toX, toY);
+                    ctx.stroke();
+                    
+                    ctx.beginPath();
+                    ctx.arc(toX, toY, charStats.attackWidth || 12, 0, Math.PI*2);
+                    ctx.fillStyle = 'rgba(255,255,255,0.1)';
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+
+            // DRAW MAP BARRIERS & WATER
+            obstacles.forEach(obs => {
+                if (obs.type === 'water') {
+                    ctx.fillStyle = '#1d4ed8'; // Water blue
+                    ctx.strokeStyle = '#1e40af';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.arc(obs.x, obs.y, obs.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                } else if (obs.type === 'bush') {
+                    ctx.fillStyle = '#15803d'; // Green bush hiding zone
+                    ctx.beginPath();
+                    ctx.arc(obs.x, obs.y, obs.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (obs.type === 'gem') {
+                    // Unbroken Gem Box
+                    ctx.fillStyle = '#b45309';
+                    ctx.strokeStyle = '#78350f';
+                    ctx.lineWidth = 6;
+                    ctx.beginPath();
+                    ctx.arc(obs.x, obs.y, obs.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '24px Arial';
+                    ctx.fillText('💎', obs.x - 12, obs.y + 8);
+                } else {
+                    // Brick walls
+                    ctx.fillStyle = '#9a3412';
+                    ctx.strokeStyle = '#431407';
+                    ctx.lineWidth = 6;
+                    ctx.beginPath();
+                    ctx.arc(obs.x, obs.y, obs.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+            });
+
+
+            // DRAW PROJECTILES
+            projectiles.forEach(p => {
+                ctx.fillStyle = p.color;
+                ctx.shadowColor = p.color;
+                ctx.shadowBlur = p.bounces ? 12 : 0;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0; // reset
+            });
+
+
+            // DRAW GAME PLAYERS & TARGET BOTS
+            const entities = [player, ...bots];
+            entities.forEach(char => {
+                if (char.health <= 0) return;
+
+                // Hidden inside bushes mechanism: translucent
+                let isHiding = false;
+                for (const obs of obstacles) {
+                    if (obs.type === 'bush') {
+                        const d = Math.sqrt((char.x - obs.x)**2 + (char.y - obs.y)**2);
+                        if (d < obs.radius) {
+                            isHiding = true;
+                            break;
+                        }
+                    }
+                }
+
+                ctx.save();
+                
+                // Truncate alpha rendering if hiding in forest grass
+                if (isHiding) {
+                    ctx.globalAlpha = char.id === 'player' ? 0.45 : 0.08; // almost invisible if opponent bots
+                }
+
+                // Hit flashing white body filters
+                if (char.hitFlash > 0 && Math.floor(char.hitFlash) % 2 === 0) {
+                    ctx.filter = 'brightness(2.5)';
+                }
+
+                // Rotational angle transformation centered on brawler
+                ctx.translate(char.x, char.y);
+                ctx.rotate(char.angle);
+
+                // Main circular avatar
+                ctx.fillStyle = char.color;
+                ctx.strokeStyle = '#020617';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.arc(0, 0, char.radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Eyes facing vector directing forward heading
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(char.radius * 0.4, -10, 6, 0, Math.PI*2);
+                ctx.arc(char.radius * 0.4, 10, 6, 0, Math.PI*2);
+                ctx.fill();
+                ctx.fillStyle = '#000000';
+                ctx.beginPath();
+                ctx.arc(char.radius * 0.5, -10, 3, 0, Math.PI*2);
+                ctx.arc(char.radius * 0.5, 10, 3, 0, Math.PI*2);
+                ctx.fill();
+
+                // Avatar Graphic Icon Text letter
+                ctx.rotate(-char.angle); // lock text direction straight up
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '28px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(char.avatar || '👤', 0, 0);
+
+                ctx.restore(); // restores transform state from rotation
+
+                ctx.save();
+                if (isHiding) ctx.globalAlpha = char.id === 'player' ? 0.6 : 0.1;
+
+                // HEALTH & AMMO MULTIBARS
+                const barW = 85;
+                const barH = 10;
+                const barY = char.y - char.radius - 25;
+
+                // 2D Backdrop
+                ctx.fillStyle = 'rgba(0,0,0,0.6)';
+                ctx.fillRect(char.x - barW/2, barY, barW, barH);
+
+                // Green Health
+                const hpRatio = char.health / char.maxHealth;
+                ctx.fillStyle = char.id === 'player' ? '#22c55e' : '#ef4444';
+                ctx.fillRect(char.x - barW/2, barY, barW * Math.max(0, hpRatio), barH);
+
+                ctx.strokeStyle = '#000000';
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(char.x - barW/2, barY, barW, barH);
+
+                // Ammunition bars (only for human player focus)
+                if (char.id === 'player') {
+                    const ammoBarY = barY - 7;
+                    const segmentW = (barW - 6) / 3;
+                    for (let a = 0; a < 3; a++) {
+                        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+                        ctx.fillRect(char.x - barW/2 + a * (segmentW + 3), ammoBarY, segmentW, 5);
+                        
+                        if (char.ammo >= a + 1) {
+                            ctx.fillStyle = '#f97316'; // Orange full ammo block
+                            ctx.fillRect(char.x - barW/2 + a * (segmentW + 3), ammoBarY, segmentW, 5);
+                        } else if (char.ammo > a) {
+                            const partial = char.ammo - a; // fractional recovery
+                            ctx.fillStyle = '#f97316';
+                            ctx.fillRect(char.x - barW/2 + a * (segmentW + 3), ammoBarY, segmentW * partial, 5);
+                    }
+                        ctx.strokeRect(char.x - barW/2 + a * (segmentW + 3), ammoBarY, segmentW, 5);
+                    }
+                }
+
+                // Name tag indicator
+                ctx.fillStyle = '#ffffff';
+                ctx.shadowColor = '#000000';
+                ctx.shadowBlur = 4;
+                ctx.font = 'bold 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(char.name, char.x, barY - (char.id === 'player' ? 14 : 7));
+                ctx.shadowBlur = 0;
+
+                ctx.restore();
+            });
+
+            // DRAW PARTICLE SPLASHES
+            particles.forEach(pt => {
+                ctx.fillStyle = pt.color;
+                ctx.globalAlpha = pt.life;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, pt.radius, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.globalAlpha = 1.0; // restore general canvas alpha
+
+            ctx.restore();
+        }
+
+
+        // ============================================
+        // MOUSE / KEY INPUT LISTENERS (DESKTOP MODE)
+        // ============================================
+        window.onkeydown = (e) => {
+            keys[e.key] = true;
+            if (e.key === 'e' || e.key === 'E' || e.key === 'Shift') {
+                if (player && player.superCharge >= 1.0) {
+                    isSuperActivated = !isSuperActivated;
+                    hudSuperBtn.style.transform = isSuperActivated ? 'scale(1.2)' : 'scale(1.0)';
+                    if (isSuperActivated) audio.playSuperCast();
+                }
+            } else if (e.key === ' ') {
+                // Shoot key fallback
+                if (player && !isAiming) {
+                    performAttack(player, isSuperActivated);
+                }
+            }
+        };
+
+        window.onkeyup = (e) => {
+            keys[e.key] = false;
+        };
+
+        // Screen to coordinate space converter helper
+        function updateMouseCoordinates(clientX, clientY) {
+            mouseClient = { x: clientX, y: clientY };
+            // world relative position backcalc from offsets
+            if (player) {
+                mouseWorld.x = (clientX / camera.scale) + camera.x;
+                mouseWorld.y = (clientY / camera.scale) + camera.y;
+            }
+        }
+
+        window.onmousemove = (e) => {
+            updateMouseCoordinates(e.clientX, e.clientY);
+        };
+
+        window.onmousedown = (e) => {
+            if (!running) return;
+            // ignore if clicking top bar buttons
+            if (e.target.tagName === 'BUTTON' || e.target.closest('BUTTON') || e.target.closest('#touch-movement-area')) return;
+            
+            isAiming = true;
+            updateMouseCoordinates(e.clientX, e.clientY);
+        };
+
+        window.onmouseup = (e) => {
+            if (isAiming && player) {
+                updateMouseCoordinates(e.clientX, e.clientY);
+                performAttack(player, isSuperActivated);
+            }
+            isAiming = false;
+        };
+
+        // Prevent standard scroll & text selection
+        window.addEventListener('touchmove', (e) => {
+            if (running) e.preventDefault();
+        }, { passive: false });
+    </script>
+</body>
+</html>

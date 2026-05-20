@@ -1,0 +1,8 @@
+{
+  "name": "Brawl Arena",
+  "description": "A top-down hero shooter inspired by Brawl Stars with unique heroes, ammo mechanics, and AI bots.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

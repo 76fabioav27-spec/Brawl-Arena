@@ -1,0 +1,25 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Represents a player in the game.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "The unique ID of the user." },
+        "displayName": { "type": "string", "description": "The display name of the user." },
+        "email": { "type": "string", "format": "email", "description": "The email of the user." },
+        "photoURL": { "type": "string", "description": "The avatar URL of the user." },
+        "totalTrophies": { "type": "number", "description": "The total trophies earned by the player." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "When the account was created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "When the profile was last updated." }
+      },
+      "required": ["userId", "displayName", "email", "totalTrophies"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "User profiles and progress."
+    }
+  }
+}
